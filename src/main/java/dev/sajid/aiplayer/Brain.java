@@ -58,6 +58,9 @@ public class Brain {
     private final Map<Long, Integer> ignored = new HashMap<>();
     private final Map<Task, Integer> nextSearch = new HashMap<>();
     private int age;
+    /** Creatures that could not be hit, with the tick until which to leave them be. */
+    private final Map<Integer, Integer> gaveUp = new HashMap<>();
+    private int noHitTicks;
 
     public Brain(AiPlayer bot, AiManager manager) {
         this.bot = bot;
@@ -121,6 +124,7 @@ public class Brain {
 
     private void think() {
         ignored.values().removeIf(until -> until < age);
+        gaveUp.values().removeIf(until -> until < age);
 
         LivingEntity threat = threat();
         if (threat != null) {
@@ -157,7 +161,7 @@ public class Brain {
         int meals = Inv.count(bot, s -> Inv.isFood(s, false));
         if (meals < 5 || food < 10) {
             LivingEntity animal = nearest(LivingEntity.class, 24, e -> !e.isBaby() && isFoodAnimal(e)
-                    && !e.hasCustomName() && !ignored.containsKey(e.blockPosition().asLong()));
+                    && !e.hasCustomName() && !gaveUp.containsKey(e.getId()) && !ignored.containsKey(e.blockPosition().asLong()));
             if (animal != null) {
                 switchTo(Task.HUNT, null, animal);
                 return;
@@ -202,8 +206,16 @@ public class Brain {
         goalBlock = block;
         goalEntity = entity;
         taskTicks = 0;
+        noHitTicks = 0;
         path = List.of();
         pathTarget = null;
+    }
+
+    private boolean unreachable(Entity e) {
+        if (++noHitTicks <= 200) return false;
+        gaveUp.put(e.getId(), age + 600);
+        finish();
+        return true;
     }
 
     private float fleeHealth(LivingEntity threat) {
@@ -222,7 +234,7 @@ public class Brain {
             return attacker;
         }
         return nearest(LivingEntity.class, 12, e -> {
-            if (!(e instanceof Enemy)) return false;
+            if (!(e instanceof Enemy) || gaveUp.containsKey(e.getId())) return false;
             boolean hunting = e instanceof Mob mob && mob.getTarget() == bot;
             if (e instanceof NeutralMob && !hunting) return false;
             return (hunting || bot.distanceToSqr(e) < 64) && bot.hasLineOfSight(e);
@@ -472,15 +484,19 @@ public class Brain {
             return;
         }
         if (bot.isUsingItem()) bot.stopUsingItem();
+        if (unreachable(target)) return;
         Inv.holdWeapon(bot);
         double d = bot.distanceToSqr(target);
-        look(target.getEyePosition());
-        if (d > 2.8 * 2.8) {
-            if (!moveTo(target.blockPosition(), 1.5, true)) finish();
-            bot.setSprinting(true);
+        boolean visible = bot.hasLineOfSight(target);
+        if (d > 2.8 * 2.8 || !visible) {
+            // Walk (or dig) round to it; never swing through walls.
+            if (!moveTo(target.blockPosition(), visible ? 1.5 : 0, true)) finish();
+            bot.setSprinting(visible);
             return;
         }
-        if (bot.getAttackStrengthScale(0) >= 0.95f && bot.hasLineOfSight(target)) {
+        look(target.getEyePosition());
+        if (bot.getAttackStrengthScale(0) >= 0.95f) {
+            noHitTicks = 0;
             bot.attack(target);
             swing();
             if (!target.isAlive()) {
@@ -499,8 +515,9 @@ public class Brain {
             finish();
             return;
         }
-        if (bot.distanceToSqr(animal) > 2.8 * 2.8) {
-            if (!moveTo(animal.blockPosition(), 1.5, false)) {
+        if (unreachable(animal)) return;
+        if (bot.distanceToSqr(animal) > 2.8 * 2.8 || !bot.hasLineOfSight(animal)) {
+            if (!moveTo(animal.blockPosition(), 1, false)) {
                 ignore(animal.blockPosition());
                 finish();
             }
@@ -509,6 +526,7 @@ public class Brain {
         Inv.holdWeapon(bot);
         look(animal.getEyePosition());
         if (bot.getAttackStrengthScale(0) >= 0.95f) {
+            noHitTicks = 0;
             bot.attack(animal);
             swing();
         }

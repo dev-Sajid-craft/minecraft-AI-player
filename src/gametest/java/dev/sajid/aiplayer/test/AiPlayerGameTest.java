@@ -64,6 +64,7 @@ public class AiPlayerGameTest {
                             && bot.memory.craftingTable != null && Inv.hasAny(bot, Inv.PICKAXES)) {
                         bot.getInventory().add(new ItemStack(Items.IRON_SWORD));
                         zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+                        // Deliberately on the far side of the tree stump area: the bot has to get to it.
                         zombie.snapTo(bot.getX() + 3, bot.getY(), bot.getZ(), 0, 0);
                         // A helmet stops it burning in daylight, which would hide a bot that does not fight.
                         zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
