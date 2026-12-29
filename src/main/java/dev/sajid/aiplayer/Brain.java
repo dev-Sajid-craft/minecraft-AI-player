@@ -398,7 +398,8 @@ public class Brain {
             var hit = level().clip(new net.minecraft.world.level.ClipContext(bot.getEyePosition(), Vec3.atCenterOf(pos),
                     net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, bot));
             if (!hit.getBlockPos().equals(pos) && !level().getBlockState(hit.getBlockPos()).isAir()) {
-                if (Navigator.natural(level().getBlockState(hit.getBlockPos()))) {
+                BlockState blocker = level().getBlockState(hit.getBlockPos());
+                if (Navigator.natural(blocker) || (task == Task.WOOD && isTreeLog(hit.getBlockPos(), blocker))) {
                     target = hit.getBlockPos();
                 } else {
                     ignore(pos);
