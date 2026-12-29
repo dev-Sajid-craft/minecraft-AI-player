@@ -40,4 +40,4 @@ small shelter at night when weak, smelts, goes back for items after dying, and a
 - They do not use beds, portals, bows, shields or boats, and do not chat.
 
 ## Build from source
-`./gradlew build` (Java 25). The jar is written to `build/libs/`. The build also runs a headless game test.
+`gradle build` with Gradle 9.6.0 and Java 25. The jar is written to `build/libs/`. The build also runs a headless game test.
