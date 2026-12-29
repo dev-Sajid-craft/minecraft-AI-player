@@ -174,7 +174,7 @@ public class Brain {
         if (pick && Inv.count(bot, Inv.COBBLE) < 24
                 && search(Task.STONE, (p, s) -> s.is(Blocks.STONE) || s.is(Blocks.DEEPSLATE), true)) return;
         boolean stonePick = Inv.hasAny(bot, List.of(Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE));
-        if (pick && Inv.count(bot, Inv.FUEL) < 8 && search(Task.COAL, (p, s) -> s.is(BlockTags.COAL_ORES), true)) return;
+        if (pick && Inv.count(bot, Inv.FUEL) < 8 && search(Task.COAL, (p, s) -> s.is(Blocks.COAL_ORE) || s.is(Blocks.DEEPSLATE_COAL_ORE), true)) return;
         if (stonePick && Inv.count(bot, Items.RAW_IRON) + Inv.count(bot, Items.IRON_INGOT) < 24
                 && search(Task.IRON, (p, s) -> s.is(BlockTags.IRON_ORES), true)) return;
         if (wood < 64 && search(Task.WOOD, this::isTreeLog, false)) return;
@@ -450,7 +450,7 @@ public class Brain {
     }
 
     private void swing() {
-        bot.swing(InteractionHand.MAIN_HAND, bot.getMainHandItem().getSwingAnimation(), true);
+        bot.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
     }
 
     private void eat() {

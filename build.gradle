@@ -22,3 +22,12 @@ java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
 }
+
+// Headless in-game tests that run on a server with no human players.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'minecraft_ai_player_test'
+        enableClientGameTests = false
+    }
+}
