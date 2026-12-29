@@ -10,3 +10,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.6.0' }
       - run: gradle build --no-daemon
+      - if: always()
+        run: |
+          CP=$(find ~/.gradle/caches -name '*.jar' | grep -v sources | tr '\n' ':')
+          echo "=== tags"; javap -cp "$CP" net.minecraft.tags.BlockTags | grep -E 'ORE|COAL|IRON'; javap -cp "$CP" net.minecraft.references.BlockItemId net.minecraft.tags.BlockItemTags 2>/dev/null | grep -E 'ORE|COAL|IRON'
+          echo "=== swing"; javap -cp "$CP" -c -p net.minecraft.server.network.ServerGamePacketListenerImpl | grep -B8 -E 'invoke.*swing' | head -40
+          javap -cp "$CP" net.minecraft.world.item.component.SwingAnimation
