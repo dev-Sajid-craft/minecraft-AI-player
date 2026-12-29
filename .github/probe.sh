@@ -1,10 +1,14 @@
 #!/bin/bash
 CP=$(find ~/.gradle/caches -name '*.jar' | grep -v sources | tr '\n' ':')
-for c in net.minecraft.server.level.ServerPlayer net.minecraft.world.entity.player.Player net.minecraft.world.entity.LivingEntity \
-  net.minecraft.server.network.ServerGamePacketListenerImpl net.minecraft.server.network.CommonListenerCookie net.minecraft.network.Connection \
-  net.minecraft.server.players.PlayerList net.minecraft.server.MinecraftServer net.minecraft.server.dedicated.DedicatedServer \
-  net.minecraft.server.level.ServerPlayerGameMode net.minecraft.world.entity.player.Inventory net.minecraft.world.food.FoodData \
-  net.minecraft.server.level.ClientInformation net.minecraft.world.entity.Entity net.minecraft.world.level.storage.LevelResource \
-  net.minecraft.commands.Commands net.minecraft.commands.CommandSourceStack net.minecraft.server.players.NameAndId net.minecraft.world.item.ItemStack; do
-  echo "=== $c"; javap -classpath "$CP" -protected "$c" | grep -v 'static final .* DATA_' 
-done
+# print the call/field references made by selected methods
+body(){ echo "=== $1 $2"; javap -classpath "$CP" -c -p "$1" | awk -v m="$2" '/^  [^ ].*\(.*;$/{f=($0 ~ "[ .]" m "\\(")} f' | grep -E '^  [^ ]|invoke|getfield|putfield|getstatic|ireturn|if|const' | head -80; }
+E=net.minecraft.world.entity.Entity
+for m in isClientAuthoritative getMoveSimulationType canSimulateMovement isLocalInstanceAuthoritative isEffectiveAi; do body $E $m; done
+body net.minecraft.world.entity.player.Player isClientAuthoritative
+body net.minecraft.server.level.ServerPlayer tick
+body net.minecraft.server.level.ServerPlayer doTick
+body net.minecraft.world.entity.LivingEntity aiStep
+body net.minecraft.world.entity.player.Player aiStep
+body net.minecraft.server.level.ServerPlayer isInvulnerableTo
+body net.minecraft.server.MinecraftServer tickServer
+body net.minecraft.server.network.ServerGamePacketListenerImpl handleClientCommand
