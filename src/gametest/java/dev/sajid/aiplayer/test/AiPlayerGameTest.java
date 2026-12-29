@@ -36,6 +36,12 @@ public class AiPlayerGameTest {
         AiManager manager = AiPlayerMod.manager();
         ServerLevel level = helper.getLevel();
         BlockPos start = helper.absolutePos(new BlockPos(0, 1, 0)).offset(60, 0, 60);
+        var players = level.getServer().getPlayerList();
+        AiPlayerMod.LOG.info("TEST server defaults: simulation distance {}, view distance {}",
+                players.getSimulationDistance(), players.getViewDistance());
+        // Use the dedicated server's default distances, so chunks tick around the bot as they would in real play.
+        players.setViewDistance(10);
+        players.setSimulationDistance(10);
         String error = manager.spawn(NAME, level, start);
         check(helper, error == null, "spawn failed: " + error);
         check(helper, level.getServer().getPlayerList().getPlayerCount() == 1, "bot is not in the player list");
@@ -52,18 +58,9 @@ public class AiPlayerGameTest {
                 AiPlayerMod.LOG.info("TEST phase {} tick {} walked {} at {} doing {} carrying {}", phase, ticks,
                         (int) walked, bot.blockPosition().toShortString(), bot.brain.activity(), Inv.summary(bot));
             }
-            if (ticks % 100 == 0 && phase == 2 && bot != null) {
-                AiPlayerMod.LOG.info("TEST zombie at {} alive {} hp {} bot {} sees {}", zombie.position(), zombie.isAlive(),
-                        zombie.getHealth(), bot.position(), bot.hasLineOfSight(zombie));
-                for (int y = -1; y <= 2; y++) {
-                    StringBuilder row = new StringBuilder();
-                    for (int x = -1; x <= 4; x++) row.append(level.getBlockState(bot.blockPosition().offset(x, y, 0)).getBlock().getName().getString()).append(" | ");
-                    AiPlayerMod.LOG.info("TEST row y{}: {}", y, row);
-                }
-            }
             switch (phase) {
-                case 0 -> { // wanders on its own
-                    if (walked > 30) {
+                case 0 -> { // wanders on its own and keeps the chunks around it ticking
+                    if (walked > 30 && level.isPositionEntityTicking(bot.blockPosition().offset(64, 0, 64))) {
                         plantTree(level, bot.blockPosition().offset(4, 0, 0));
                         next(helper, "walked " + (int) walked);
                     }
