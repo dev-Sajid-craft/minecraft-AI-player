@@ -205,7 +205,7 @@ public class AiManager {
             }
         }
         level.getChunk(BlockPos.containing(memory.x, memory.y, memory.z));
-        bot.snapTo(memory.x, memory.y, memory.z);
+        bot.setPos(memory.x, memory.y, memory.z);
         server.getPlayerList().placeNewPlayer(bot.fakeConnection, bot,
                 CommonListenerCookie.createInitial(bot.getGameProfile(), false));
         bot.connection.teleport(memory.x, memory.y, memory.z, bot.getYRot(), 0);
