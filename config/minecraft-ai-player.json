@@ -1,0 +1,11 @@
+{
+  "maxAiPlayers": 10,
+  "keepServerAwake": true,
+  "allowBlockBreaking": true,
+  "allowBuilding": true,
+  "fightBackAgainstPlayers": true,
+  "respawnDelaySeconds": 3,
+  "pathSearchLimit": 2500,
+  "scanRadius": 20,
+  "autoSpawn": []
+}

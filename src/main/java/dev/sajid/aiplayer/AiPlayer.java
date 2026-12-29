@@ -40,7 +40,16 @@ public class AiPlayer extends ServerPlayer {
             connection.resetPosition();
             level().getChunkSource().move(this);
         }
-        if (isAlive() && brain != null) brain.tick();
+        if (isAlive() && brain != null) {
+            try {
+                brain.tick();
+            } catch (RuntimeException e) {
+                // A bug in one bot's decisions must not take the whole server down.
+                AiPlayerMod.LOG.error("AI error for {}, resetting its current task", memory.name, e);
+                brain.stop();
+                brain = new Brain(this, AiPlayerMod.manager());
+            }
+        }
         super.tick();
         doTick();
         checkMovementStatistics(getX() - x, getY() - y, getZ() - z);
