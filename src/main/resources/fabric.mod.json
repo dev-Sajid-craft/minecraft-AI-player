@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraft_ai_player",
+  "version": "${version}",
+  "name": "Minecraft AI Player",
+  "description": "Autonomous AI players that keep playing on your server, with or without humans online.",
+  "authors": ["dev-Sajid-craft"],
+  "environment": "*",
+  "entrypoints": { "main": ["dev.sajid.aiplayer.AiPlayerMod"] },
+  "mixins": ["minecraft_ai_player.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
