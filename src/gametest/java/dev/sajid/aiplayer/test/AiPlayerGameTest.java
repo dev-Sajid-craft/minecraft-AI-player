@@ -52,6 +52,15 @@ public class AiPlayerGameTest {
                 AiPlayerMod.LOG.info("TEST phase {} tick {} walked {} at {} doing {} carrying {}", phase, ticks,
                         (int) walked, bot.blockPosition().toShortString(), bot.brain.activity(), Inv.summary(bot));
             }
+            if (ticks % 100 == 0 && phase == 2 && bot != null) {
+                AiPlayerMod.LOG.info("TEST zombie at {} alive {} hp {} bot {} sees {}", zombie.position(), zombie.isAlive(),
+                        zombie.getHealth(), bot.position(), bot.hasLineOfSight(zombie));
+                for (int y = -1; y <= 2; y++) {
+                    StringBuilder row = new StringBuilder();
+                    for (int x = -1; x <= 4; x++) row.append(level.getBlockState(bot.blockPosition().offset(x, y, 0)).getBlock().getName().getString()).append(" | ");
+                    AiPlayerMod.LOG.info("TEST row y{}: {}", y, row);
+                }
+            }
             switch (phase) {
                 case 0 -> { // wanders on its own
                     if (walked > 30) {

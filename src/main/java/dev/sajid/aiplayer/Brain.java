@@ -61,6 +61,7 @@ public class Brain {
     /** Creatures that could not be hit, with the tick until which to leave them be. */
     private final Map<Integer, Integer> gaveUp = new HashMap<>();
     private int noHitTicks;
+    private int noHitTarget;
 
     public Brain(AiPlayer bot, AiManager manager) {
         this.bot = bot;
@@ -206,13 +207,18 @@ public class Brain {
         goalBlock = block;
         goalEntity = entity;
         taskTicks = 0;
-        noHitTicks = 0;
         path = List.of();
         pathTarget = null;
     }
 
     private boolean unreachable(Entity e) {
+        // The count survives brief task changes, so re-picking the same creature does not restart it.
+        if (noHitTarget != e.getId()) {
+            noHitTarget = e.getId();
+            noHitTicks = 0;
+        }
         if (++noHitTicks <= 200) return false;
+        noHitTicks = 0;
         gaveUp.put(e.getId(), age + 600);
         finish();
         return true;
